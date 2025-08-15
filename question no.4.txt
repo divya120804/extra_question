@@ -1,0 +1,82 @@
+Microsoft Windows [Version 10.0.22000.2538]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Program Files\MySQL\MySQL Server 8.0\bin>mysql -h localhost -u root -p
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 15
+Server version: 8.0.42 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> create database book;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use book;
+Database changed
+mysql> create table schemaEmployee(empno int,name varchar(20),office varchar(20),age int);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql>  create table Books(isbn int ,title varchar(20),authors varchar(20),publisher varchar(20));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> create table Loan(empno int, isbn int,date date);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> INSERT INTO schemaEmployee (empno, name, office, age) VALUES
+    -> (1, 'divya', 'pune', 21),
+    -> (2, 'geeta', 'nashik', 28),
+    -> (3, 'rutu', 'mumbai', 32),
+    -> (4, 'anju', 'latur', 40);
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>  INSERT INTO Books (isbn, title, authors, publisher) VALUES
+    -> (101, 'DBMS Concepts', 'Korth', 'McGraw-Hill'),
+    -> (102, 'Data Structures', 'Seymour', 'McGraw-Hill'),
+    -> (103, 'Networking', 'Tanenbaum', 'McGraw-Hill'),
+    -> (104, 'Python Basics', 'Guido', 'McGraw-Hill'),
+    -> (105, 'AI Fundamentals', 'Russell', 'Pearson');
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO Loan (empno, isbn, date) VALUES
+    -> (1, 101, '2025-08-01'),
+    -> (1, 102, '2025-08-02'),
+    -> (1, 104, '2025-08-05'),
+    -> (2, 101, '2025-08-01'),
+    -> (2, 102, '2025-08-03'),
+    -> (3, 103, '2025-08-02'),
+    -> (3, 105, '2025-08-04'),
+    -> (4, 104, '2025-08-05'),
+    -> (4, 105, '2025-08-07');
+Query OK, 9 rows affected (0.01 sec)
+Records: 9  Duplicates: 0  Warnings: 0
+
+mysql> select distinct e.name from schemaemployee e join loan l on e.empno=l.empno join books b on l.isbn=b.isbn where b.publisher='McGraw-Hill';
++-------+
+| name  |
++-------+
+| divya |
+| geeta |
+| rutu  |
+| anju  |
++-------+
+4 rows in set (0.00 sec)
+
+mysql> select e.name from schemaemployee e where not exists (select 1 from books b where b.publisher='McGraw-Hill' and not exists (select 1 from loan l where l.empno=e.empno and l.isbn=b.isbn));
+Empty set (0.00 sec)
+
+mysql> select e.name from schemaemployee e join loan l on e.empno=l.empno join books b on l.isbn=b.isbn where b.publisher='McGraw-Hill' group by e.empno, e.name having count(distinct b.isbn)>5;
+Empty set (0.01 sec)
+
+mysql> select b.publisher, e.name from schemaemployee e join loan l on e.empno=l.empno join books b on l.isbn=b.isbn group by b.publisher, e.empno, e.name having count(l.isbn)>5;
+Empty set (0.00 sec)
+
+mysql>
