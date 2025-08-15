@@ -1,0 +1,169 @@
+Microsoft Windows [Version 10.0.22000.2538]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Program Files\MySQL\MySQL Server 8.0\bin>mysql -h localhost -u root -p
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 12
+Server version: 8.0.42 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use demo;
+Database changed
+
+mysql> create table students(rollno int primary key, name varchar(20), address varchar(30));
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> create table subject(sub_code int primary key, sub_name varchar(30));
+Query OK, 0 rows affected (0.04 sec)
+
+mysql>  create table marks(rollno int, sub_code int, marks int, FOREIGN KEY(rollno) REFERENCES students(rollno), FOREIGN KEY(sub_code) REFERENCES subject(sub_code)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> desc students;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| rollno  | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| address | varchar(30) | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> desc subject;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| sub_code | int         | NO   | PRI | NULL    |       |
+| sub_name | varchar(30) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+2 rows in set (0.00 sec)
+
+mysql> desc marks;
++----------+------+------+-----+---------+-------+
+| Field    | Type | Null | Key | Default | Extra |
++----------+------+------+-----+---------+-------+
+| rollno   | int  | YES  | MUL | NULL    |       |
+| sub_code | int  | YES  | MUL | NULL    |       |
+| marks    | int  | YES  |     | NULL    |       |
++----------+------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> INSERT INTO students(rollno, name, address)
+    -> VALUES
+    -> (101, 'divya', 'varale'),
+    -> (102, 'aditi', 'pune'),
+    -> (103, 'kishor', 'varale');
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO subject(sub_code, sub_name)
+    -> VALUES
+    -> (1023, 'dbms'),
+    -> (1033, 'toc'),
+    -> (1044, 'iot');
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO marks(rollno, sub_code, marks)
+    -> VALUES
+    -> (101, 1023, 89),
+    -> (101, 1033, 67),
+    -> (101, 1044, 78),
+    -> (102, 1023, 68),
+    -> (102, 1033, 88),
+    -> (102, 1044, 60),
+    -> (103, 1023, 60),
+    -> (103, 1033, 79),
+    -> (103, 1044, 89);
+Query OK, 9 rows affected (0.01 sec)
+Records: 9  Duplicates: 0  Warnings: 0
+
+mysql> desc students;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| rollno  | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| address | varchar(30) | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> select * from students;
++--------+--------+---------+
+| rollno | name   | address |
++--------+--------+---------+
+|    101 | divya  | varale  |
+|    102 | aditi  | pune    |
+|    103 | kishor | varale  |
++--------+--------+---------+
+3 rows in set (0.00 sec)
+
+mysql>  select * from subject;
++----------+----------+
+| sub_code | sub_name |
++----------+----------+
+|     1023 | dbms     |
+|     1033 | toc      |
+|     1044 | iot      |
++----------+----------+
+3 rows in set (0.00 sec)
+
+mysql>  select * from marks;
++--------+----------+-------+
+| rollno | sub_code | marks |
++--------+----------+-------+
+|    101 |     1023 |    89 |
+|    101 |     1033 |    67 |
+|    101 |     1044 |    78 |
+|    102 |     1023 |    68 |
+|    102 |     1033 |    88 |
+|    102 |     1044 |    60 |
+|    103 |     1023 |    60 |
+|    103 |     1033 |    79 |
+|    103 |     1044 |    89 |
++--------+----------+-------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT rollno, name, AVG(marks) AS Average_Marks
+    -> FROM student
+    -> JOIN marks ON rollno = rollno
+    -> GROUP BY  rollno, name;
++--------+---------+---------------+
+| rollno | name    | Average_Marks |
++--------+---------+---------------+
+|    103 | Ajay    |       76.0000 |
+|    102 | Ajay    |       72.0000 |
+|    101 | Ajay    |       78.0000 |
+|    103 | Charlie |       76.0000 |
+|    102 | Charlie |       72.0000 |
+|    101 | Charlie |       78.0000 |
++--------+---------+---------------+
+6 rows in set (0.01 sec)
+
+mysql>  SELECT rollno, name, AVG(marks) AS Average_Marks
+    ->  FROM students
+    -> JOIN marks ON rollno = rollno
+    ->  GROUP BY  rollno, name;
+ERROR 1052 (23000): Column 'rollno' in field list is ambiguous
+mysql> SELECT students.rollno, students.name, AVG(marks.marks) AS Average_Marks
+    -> FROM students
+    -> JOIN marks ON students.rollno = marks.rollno
+    -> GROUP BY students.rollno, students.name;
++--------+--------+---------------+
+| rollno | name   | Average_Marks |
++--------+--------+---------------+
+|    101 | divya  |       78.0000 |
+|    102 | aditi  |       72.0000 |
+|    103 | kishor |       76.0000 |
++--------+--------+---------------+
+3 rows in set (0.00 sec)
+
